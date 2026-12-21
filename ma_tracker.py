@@ -362,7 +362,7 @@ btns.forEach(b=>b.onclick=()=>{
 
 
 def _ntm_fcf(fcf: list[dict], today: pd.Timestamp) -> float | None:
-    """依距財年結束的月數，把前後兩個財年 FCF 加權成未來 12 個月"""
+    """依距財年結束的月數，把前後兩個財年數值（FCF 或營收）加權成未來 12 個月"""
     for a, b in zip(fcf, fcf[1:]):
         end = pd.Timestamp(a["end"])
         if end > today:
@@ -397,6 +397,16 @@ def saas_section(df: pd.DataFrame) -> tuple[str, str]:
             "g": f"{g:+.0f}%", "ng": f"{ev / ntm / g:.1f}" if ntm and g > 0 else "–",
             "fcf": f"${a['m'] / 1000:.2f}B → ${b['m'] / 1000:.2f}B",
         }
+        ra, rb = c["rev"][0], c["rev"][1]
+        rntm = _ntm_fcf(c["rev"], today)
+        rg = (rb["m"] / ra["m"] - 1) * 100
+        val[t].update({
+            "evs": f"{ev / rntm:.1f}x" if rntm else "–",
+            "rev": f"${ra['m'] / 1000:.2f}B → ${rb['m'] / 1000:.2f}B（{ra['fy']}→{rb['fy']}）",
+            "rg": f"{rg:+.0f}%", "sg": f"{ev / rntm / rg * 10:.2f}" if rntm and rg > 0 else "–",
+            "evarr": f"{ev / c['arr_m']:.1f}x",
+            "arr": f"${c['arr_m'] / 1000:.2f}B<br><span class='mut'>{esc(c['arr_label'])}</span>",
+        })
 
     def row(label: str, cells: list[str]) -> str:
         return f"<tr><td>{esc(label)}</td>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr>"
@@ -404,16 +414,24 @@ def saas_section(df: pd.DataFrame) -> tuple[str, str]:
     def grp(label: str) -> str:
         return f"<tr class='grp'><td colspan='{len(cos) + 1}'>{esc(label)}</td></tr>"
 
-    h = ["<details class='fund'><summary>展開 SaaS 基本面：RPO／cRPO／Billings／NRR／NNARR／EV/FCF</summary>",
+    h = ["<details class='fund'><summary>展開 SaaS 基本面：EV/Sales／EV/ARR／RPO／cRPO／Billings／NRR／NNARR／EV/FCF</summary>",
          "<div class='hint'>左右滑動看全部公司</div><div class='ftw'><table class='ft'><tr><th>指標</th>" +
          "".join(f"<th>{esc(c['name'])}<br><span class='mut'>{esc(t)}</span></th>" for t, c in cos.items()) + "</tr>",
-         grp("估值（用最新收盤計算）"),
+         grp("估值：營收倍數（用最新收盤計算）"),
+         row("EV/NTM Sales", [f"<b>{val[t]['evs']}</b>" for t in cos]),
+         row("EV/ARR", [f"<b>{val[t]['evarr']}</b>" for t in cos]),
+         row("ARR 基準", [val[t]["arr"] for t in cos]),
+         row("營收預估", [val[t]["rev"] for t in cos]),
+         row("營收成長", [val[t]["rg"] for t in cos]),
+         row("EV/Sales÷營收成長×10", [val[t]["sg"] for t in cos]),
+         grp("估值：自由現金流倍數"),
          row("EV/NTM FCF", [f"<b>{val[t]['ntm']}</b>" for t in cos]),
          row("EV/FCF 第 1 年", [val[t]["fy1"] for t in cos]),
          row("EV/FCF 第 2 年", [val[t]["fy2"] for t in cos]),
          row("FCF 預估", [val[t]["fcf"] for t in cos]),
          row("FCF 成長", [val[t]["g"] for t in cos]),
-         row("NTM 倍數÷成長", [val[t]["ng"] for t in cos]),
+         row("EV/FCF÷FCF 成長", [val[t]["ng"] for t in cos]),
+         grp("EV 組成"),
          row("EV", [val[t]["EV"] for t in cos]),
          row("市值", [val[t]["市值"] for t in cos]),
          row("淨現金", [val[t]["淨現金"] for t in cos]),
@@ -432,7 +450,9 @@ def saas_section(df: pd.DataFrame) -> tuple[str, str]:
     src = {c["fcf"][0]["src"]: 1 for c in cos.values()}
     links = "、".join(f"<a href='{esc(s['u'])}' rel='noopener'>{esc(s['t'])}</a>" for s in f["sources"])
     h.append(f"<p class='fn'>基本面更新 {esc(f['updated'])}。{esc(f['note'])}"
-             f"FCF 來源：{esc('、'.join(src))}。各家財年不同，「第 1／2 年」不在同一時間，跨公司比較請看 NTM。"
+             f"營收預估來源：{esc(next(iter(cos.values()))['rev'][0]['src'])}。FCF 來源：{esc('、'.join(src))}。"
+             f"NTM 是依財年結束日把前後兩年預估加權成未來 12 個月。EV/ARR：CrowdStrike 用公司揭露 ARR；Palo Alto 只有 NGS ARR，"
+             f"不含傳統防火牆營收，倍數會偏高；Cloudflare、Palantir 未揭露 ARR，改用最近一季營收×4。各家財年不同，「第 1／2 年」不在同一時間，跨公司比較請看 NTM。"
              f"市值用基本股數，未計入員工選擇權等稀釋；Cloudflare 淨現金以可轉債帳面值計算。"
              f"僅數據整理，非投資建議。</p><p class='fn'>來源：{links}</p></details>")
     return f["category"], "".join(h)
