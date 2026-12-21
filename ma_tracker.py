@@ -82,6 +82,11 @@ WATCHLIST: dict[str, dict[str, str]] = {
     "軟體/資安/Agent": {
         "PLTR": "Palantir", "NET": "Cloudflare", "CRWD": "CrowdStrike", "PANW": "Palo Alto",
     },
+    "資安": {
+        "ZS": "Zscaler", "FTNT": "Fortinet", "CHKP": "Check Point", "CSCO": "Cisco",
+        "NTSK": "Netskope", "OKTA": "Okta", "SAIL": "SailPoint", "RBRK": "Rubrik",
+        "CVLT": "Commvault", "FROG": "JFrog", "GTLB": "GitLab",
+    },
     "AI雲/模型": {
         "CRWV": "CoreWeave", "ANT": "Anthropic",
     },
