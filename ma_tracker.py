@@ -42,6 +42,8 @@ BASE = Path(__file__).resolve().parent
 OUT = BASE / "output"
 DAILY = OUT / "daily"
 FUNDAMENTALS = BASE / "saas_fundamentals.json"
+SALES_CATS = ["資安"]  # 這些分類自動加 EV/Sales 區塊（Yahoo 分析師共識）
+SALES_CACHE = OUT / "sales_valuation.json"  # 抓不到時沿用上次的值
 
 # ───────────────────────── 追蹤清單（分類） ─────────────────────────
 WATCHLIST: dict[str, dict[str, str]] = {
@@ -321,6 +323,7 @@ details.fund>summary{font-weight:600;color:var(--acc)}
 .ft tr.grp td{color:var(--mut);font-size:12px;background:var(--soft);font-weight:600}
 .ft tr.grp td:first-child{background:var(--soft)}
 .ft b{font-size:15px}
+.ft.fs th,.ft.fs td{min-width:70px}.ft.fs td:first-child{color:var(--fg);min-width:96px}
 .ai{margin-top:12px}.ai div{padding:8px 0;border-bottom:1px solid var(--line)}
 .ai b{margin-right:6px}
 .fn{color:var(--mut);font-size:12px;margin-top:10px}.fn a{color:var(--acc)}
@@ -369,6 +372,82 @@ def _ntm_fcf(fcf: list[dict], today: pd.Timestamp) -> float | None:
             w = min((end - today).days / 365.0, 1.0)
             return a["m"] * w + b["m"] * (1 - w)
     return None
+
+
+SALES_NOTES = {"ZS": "已宣布被 CrowdStrike 全股票收購，股價跟著換股比例走"}
+
+
+def _usd_b(m: float) -> str:
+    return f"{'-' if m < 0 else '+'}${abs(m) / 1000:,.2f}B"
+
+
+def _fetch_sales(tickers: list[str]) -> dict[str, dict]:
+    """從 Yahoo 抓營收預估、股數、現金、負債；失敗的沿用快取"""
+    cache = json.loads(SALES_CACHE.read_text(encoding="utf-8")) if SALES_CACHE.exists() else {}
+    for t in tickers:
+        try:
+            k = yf.Ticker(t)
+            i, e = k.info, k.revenue_estimate
+            end0 = pd.Timestamp(datetime.fromtimestamp(i["nextFiscalYearEnd"]).date())
+            cache[t] = {
+                "shares_m": (i.get("impliedSharesOutstanding") or i["sharesOutstanding"]) / 1e6,
+                "cash_m": (i.get("totalCash") or 0) / 1e6, "debt_m": (i.get("totalDebt") or 0) / 1e6,
+                "ttm_m": i["totalRevenue"] / 1e6,
+                "r0": float(e.loc["0y", "avg"]) / 1e6, "r1": float(e.loc["+1y", "avg"]) / 1e6,
+                "n": int(e.loc["+1y", "numberOfAnalysts"]),
+                "end0": end0.strftime("%Y-%m-%d"),
+                "asof": datetime.now().strftime("%Y-%m-%d"),
+            }
+        except Exception as x:  # noqa: BLE001
+            print(f"EV/Sales 抓取失敗 {t}：{x}" + ("（沿用快取）" if t in cache else ""))
+    OUT.mkdir(exist_ok=True)
+    SALES_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    return cache
+
+
+def sales_sections(df: pd.DataFrame) -> dict[str, str]:
+    """SALES_CATS 每個分類回傳一段 EV/Sales 可展開區塊"""
+    esc = html.escape
+    today = pd.Timestamp(datetime.now().date())
+    subs = {c: df[df["category"] == c] for c in SALES_CATS if (df["category"] == c).any()}
+    if not subs:
+        return {}
+    data = _fetch_sales([t for s in subs.values() for t in s["ticker"]])
+    out = {}
+    for cat, sub in subs.items():
+        rows, asof = [], set()
+        for _, r in sub.iterrows():
+            d = data.get(r["ticker"])
+            if not d:
+                continue
+            asof.add(d["asof"])
+            mcap = r["close"] * d["shares_m"]
+            ev = mcap + d["debt_m"] - d["cash_m"]
+            w = min(max((pd.Timestamp(d["end0"]) - today).days / 365.0, 0.0), 1.0)
+            ntm = d["r0"] * w + d["r1"] * (1 - w)
+            g = (d["r1"] / d["r0"] - 1) * 100
+            rows.append((ev / ntm, r, d, ev, g))
+        if not rows:
+            continue
+        rows.sort(key=lambda x: x[0])
+        h = [f"<details class='fund'><summary>展開估值：EV/Sales（{len(rows)} 家，由低到高）</summary>",
+             "<div class='hint'>左右滑動看全部欄位</div><div class='ftw'><table class='ft fs'><tr>"
+             "<th>公司</th><th>EV/NTM Sales</th><th>EV/TTM Sales</th><th>營收成長</th><th>EV/Sales÷成長×10</th>"
+             "<th>營收預估</th><th>EV</th><th>淨現金</th><th>分析師數</th></tr>"]
+        for m, r, d, ev, g in rows:
+            h.append(
+                f"<tr><td><b>{esc(r['name'])}</b><br><span class='mut'>{esc(r['ticker'])}"
+                f"{'<br>' + esc(SALES_NOTES[r['ticker']]) if r['ticker'] in SALES_NOTES else ''}</span></td>"
+                f"<td><b>{m:.1f}x</b></td><td>{ev / d['ttm_m']:.1f}x</td><td>{g:+.0f}%</td>"
+                f"<td>{(f'{m / g * 10:.2f}' if g > 0 else '–')}</td>"
+                f"<td>${d['r0'] / 1000:.2f}B → ${d['r1'] / 1000:.2f}B<br><span class='mut'>今年度結束 {d['end0'][:7]}</span></td>"
+                f"<td>${ev / 1000:,.1f}B</td><td>{_usd_b(d['cash_m'] - d['debt_m'])}</td><td>{d['n']}</td></tr>")
+        h.append(f"</table></div><p class='fn'>營收預估、股數、現金與負債來自 Yahoo Finance（抓取日 {esc('、'.join(sorted(asof)))}），"
+                 "每次執行自動更新，抓不到時沿用上次的值。EV＝最新收盤×股數＋總負債（含租賃）－現金及短期投資；"
+                 "股數含各類別股。NTM 是依財年結束日把今年度與下年度預估加權成未來 12 個月；營收成長＝下年度÷今年度。"
+                 "各家財年不同，Cisco 等大型公司營收含硬體，倍數不宜直接與純軟體比較。僅數據整理，非投資建議。</p></details>")
+        out[cat] = "".join(h)
+    return out
 
 
 def saas_section(df: pd.DataFrame) -> tuple[str, str]:
@@ -526,6 +605,7 @@ def write_html(df: pd.DataFrame, summ: pd.DataFrame, alerts: list[str],
                  "</nav>")
 
     fund_cat, fund_html = saas_section(df)
+    sales_html = sales_sections(df)
     hdr = ("<div class='row hdr'><div>股票</div><div class='px'>收盤</div>"
            "<div class='m'>距20%</div><div class='m'>距50%</div><div class='m'>50MA</div>"
            "<div class='m'>距高%</div><div class='m'>20日%</div><div class='m'>RSI</div>"
@@ -556,7 +636,7 @@ def write_html(df: pd.DataFrame, summ: pd.DataFrame, alerts: list[str],
                 f"<div class='m' data-l='出貨'>{int(r['dist_days'])}</div>"
                 f"<div class='m' data-l='量比'>{_num(r['vol_ratio'], '{:.2f}')}</div></div>"
                 f"<div class='st'>{pills}</div></div>")
-        parts.append("</div>" + (fund_html if cat == fund_cat else "") + "</section>")
+        parts.append("</div>" + (fund_html if cat == fund_cat else "") + sales_html.get(cat, "") + "</section>")
 
     parts.append("""<details><summary>指標說明</summary><p>
 距20%／距50%：收盤相對 20／50 日均線的距離。50MA：近 5 日均線方向。距高%：距一年高點。<br>
