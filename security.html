@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資安公司地圖：一棟大樓的保全分工</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --paper:#FFFFFF; --ink:#18212B; --muted:#5B6672; --line:#D9DFE2; --accent:#1D6A80;
+  --teal-f:#E1F5EE; --teal-s:#0F6E56; --teal-t:#085041;
+  --coral-f:#FAECE7; --coral-s:#993C1D; --coral-t:#712B13;
+  --purple-f:#EEEDFE; --purple-s:#534AB7; --purple-t:#3C3489;
+  --gray-f:#EFEFEF; --gray-s:#5E5E5E; --gray-t:#444444;
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12171C; --paper:#1A2128; --ink:#E4E9EC; --muted:#97A3AD; --line:#2C3640; --accent:#6FB7CB;
+  --teal-f:#085041; --teal-s:#5DCAA5; --teal-t:#E1F5EE;
+  --coral-f:#712B13; --coral-s:#F0997B; --coral-t:#FAECE7;
+  --purple-f:#3C3489; --purple-s:#AFA9EC; --purple-t:#EEEDFE;
+  --gray-f:#444444; --gray-s:#B3B3B3; --gray-t:#EFEFEF; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding:0 max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:860px;margin:0 auto;padding:32px 0 72px}
+h1{font-family:var(--f-display);font-size:28px;font-weight:800;margin:0 0 6px}
+h2{font-family:var(--f-display);font-size:21px;font-weight:600;margin:40px 0 12px}
+h3{font-size:17px;font-weight:700;margin:0 0 4px}
+a{color:var(--accent)}
+.meta{color:var(--muted);font-size:14px}
+.lead{margin:16px 0 0}
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:20px}
+.fig svg{display:block;width:100%;height:auto}
+.fig .hint{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+svg .zone{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 4}
+svg .zt{fill:var(--ink);font-size:14px;font-weight:700}
+svg .th{font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+svg .ts{font-size:12px;text-anchor:middle;dominant-baseline:central}
+svg .arr{stroke:var(--muted);stroke-width:1.2}
+svg a rect{stroke-width:1;transition:opacity .15s}
+svg a:hover rect{opacity:.75}
+.teal rect{fill:var(--teal-f);stroke:var(--teal-s)} .teal text{fill:var(--teal-t)}
+.coral rect{fill:var(--coral-f);stroke:var(--coral-s)} .coral text{fill:var(--coral-t)}
+.purple rect{fill:var(--purple-f);stroke:var(--purple-s)} .purple text{fill:var(--purple-t)}
+.gray rect{fill:var(--gray-f);stroke:var(--gray-s)} .gray text{fill:var(--gray-t)}
+ol.story{padding-left:1.4em} ol.story li{margin:6px 0}
+.zonehead{display:flex;align-items:center;gap:8px;margin:32px 0 10px}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;scroll-margin-top:16px}
+.card:target{outline:2px solid var(--accent)}
+.card .tk{color:var(--muted);font-size:13px;margin-bottom:6px}
+.card .kid{margin:0 0 8px}
+.card .inv{margin:0;color:var(--muted);font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:14px}
+tr:last-child td{border-bottom:none}
+.fn{color:var(--muted);font-size:13px;margin-top:32px}
+</style>
+<body><div class="wrap">
+
+<h1>資安公司地圖：一棟大樓的保全分工</h1>
+<div class="meta">整理 2026-12-22 · <a href="./">← 主題股均線追蹤</a> · <a href="industry.html">美股行業地圖 →</a></div>
+<p class="lead">把一家公司想成一棟大樓：網路世界是外面的街道，駭客就是想混進來偷東西的小偷。每家資安公司負責大樓裡不同的位置。點圖上的方塊，可以跳到下方的說明。</p>
+
+<div class="fig">
+<svg viewBox="32 32 616 1038" role="img" aria-label="資安公司大樓保全分工圖">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#878787" stroke-width="1.5"/></marker></defs>
+
+<rect class="zone" x="40" y="40" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="62">1 大樓外：網路世界</text>
+<a href="#c-net" class="teal"><rect x="56" y="76" width="240" height="56" rx="8"/><text class="th" x="176" y="94">Cloudflare · Akamai</text><text class="ts" x="176" y="114">門外人潮管制和快遞站</text></a>
+<a href="#c-zs" class="teal"><rect x="312" y="76" width="312" height="56" rx="8"/><text class="th" x="468" y="94">Zscaler（CrowdStrike）· Netskope</text><text class="ts" x="468" y="114">外出員工的保全接駁車</text></a>
+<line class="arr" x1="340" y1="150" x2="340" y2="176" marker-end="url(#ah)"/>
+
+<rect class="zone" x="40" y="180" width="600" height="182" rx="12"/>
+<text class="zt" x="56" y="202">2 大門和大廳：防火牆、分流</text>
+<a href="#c-panw" class="coral"><rect x="56" y="216" width="176" height="56" rx="8"/><text class="th" x="144" y="234">Palo Alto</text><text class="ts" x="144" y="254">大門總警衛</text></a>
+<a href="#c-ftnt" class="coral"><rect x="252" y="216" width="176" height="56" rx="8"/><text class="th" x="340" y="234">Fortinet</text><text class="ts" x="340" y="254">自製鐵門的警衛</text></a>
+<a href="#c-chkp" class="coral"><rect x="448" y="216" width="176" height="56" rx="8"/><text class="th" x="536" y="234">Check Point</text><text class="ts" x="536" y="254">資深老警衛</text></a>
+<a href="#c-sonic" class="coral"><rect x="56" y="288" width="150" height="56" rx="8"/><text class="th" x="131" y="306">SonicWall</text><text class="ts" x="131" y="326">中小企業平價警衛</text></a>
+<a href="#c-csco" class="coral"><rect x="222" y="288" width="226" height="56" rx="8"/><text class="th" x="335" y="306">Cisco · Juniper（HPE）</text><text class="ts" x="335" y="326">鋪路順便看門</text></a>
+<a href="#c-f5" class="coral"><rect x="464" y="288" width="160" height="56" rx="8"/><text class="th" x="544" y="306">F5</text><text class="ts" x="544" y="326">大廳叫號分流員</text></a>
+<line class="arr" x1="340" y1="362" x2="340" y2="388" marker-end="url(#ah)"/>
+
+<rect class="zone" x="40" y="392" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="414">3 門禁：你是誰、能去哪</text>
+<a href="#c-okta" class="purple"><rect x="56" y="428" width="100" height="56" rx="8"/><text class="th" x="106" y="446">Okta</text><text class="ts" x="106" y="466">刷卡驗身分</text></a>
+<a href="#c-sail" class="purple"><rect x="172" y="428" width="116" height="56" rx="8"/><text class="th" x="230" y="446">SailPoint</text><text class="ts" x="230" y="466">管卡能開哪些門</text></a>
+<a href="#c-cyber" class="purple"><rect x="304" y="428" width="196" height="56" rx="8"/><text class="th" x="402" y="446">CyberArk（Palo Alto）</text><text class="ts" x="402" y="466">保管萬能鑰匙</text></a>
+<a href="#c-msft" class="purple"><rect x="516" y="428" width="108" height="56" rx="8"/><text class="th" x="570" y="446">Microsoft</text><text class="ts" x="570" y="466">門禁監視全包</text></a>
+<line class="arr" x1="340" y1="502" x2="340" y2="528" marker-end="url(#ah)"/>
+
+<rect class="zone" x="40" y="532" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="554">4 樓內：巡邏、監控、安檢</text>
+<a href="#c-crwd" class="purple"><rect x="56" y="568" width="206" height="56" rx="8"/><text class="th" x="159" y="586">CrowdStrike·SentinelOne</text><text class="ts" x="159" y="606">樓內巡邏加監視器</text></a>
+<a href="#c-splk" class="purple"><rect x="278" y="568" width="146" height="56" rx="8"/><text class="th" x="351" y="586">Splunk（Cisco）</text><text class="ts" x="351" y="606">監控中心</text></a>
+<a href="#c-vm" class="purple"><rect x="440" y="568" width="184" height="56" rx="8"/><text class="th" x="532" y="586">Tenable·Qualys·Rapid7</text><text class="ts" x="532" y="606">安檢員，找沒鎖的窗</text></a>
+<line class="arr" x1="340" y1="642" x2="340" y2="668" marker-end="url(#ah)"/>
+
+<rect class="zone" x="40" y="672" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="694">5 收發室和金庫：信件、資料、備份</text>
+<a href="#c-pfpt" class="purple"><rect x="56" y="708" width="176" height="56" rx="8"/><text class="th" x="144" y="726">Proofpoint</text><text class="ts" x="144" y="746">收發室，擋詐騙信</text></a>
+<a href="#c-vrns" class="purple"><rect x="252" y="708" width="176" height="56" rx="8"/><text class="th" x="340" y="726">Varonis · Cyera</text><text class="ts" x="340" y="746">盤點金庫裡的寶物</text></a>
+<a href="#c-rbrk" class="purple"><rect x="448" y="708" width="176" height="56" rx="8"/><text class="th" x="536" y="726">Rubrik</text><text class="ts" x="536" y="746">備份保險箱</text></a>
+
+<rect class="zone" x="40" y="812" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="834">幕後：雲端分館和鑰匙工廠</text>
+<a href="#c-wiz" class="gray"><rect x="56" y="848" width="276" height="56" rx="8"/><text class="th" x="194" y="866">Wiz（Google）</text><text class="ts" x="194" y="886">雲端分館的安檢</text></a>
+<a href="#c-key" class="gray"><rect x="348" y="848" width="276" height="56" rx="8"/><text class="th" x="486" y="866">Thales · DigiCert</text><text class="ts" x="486" y="886">打造鑰匙和憑證，PQC 要全換</text></a>
+
+<rect class="zone" x="40" y="952" width="600" height="110" rx="12"/>
+<text class="zt" x="56" y="974">幕後：蓋大樓的工地</text>
+<a href="#c-gtlb" class="gray"><rect x="56" y="988" width="276" height="56" rx="8"/><text class="th" x="194" y="1006">GitLab</text><text class="ts" x="194" y="1026">施工圖和工地管理</text></a>
+<a href="#c-frog" class="gray"><rect x="348" y="988" width="276" height="56" rx="8"/><text class="th" x="486" y="1006">JFrog</text><text class="ts" x="486" y="1026">建材倉庫，檢查每塊磚</text></a>
+</svg>
+<div class="hint">青色＝大樓外 · 珊瑚色＝大門 · 紫色＝大樓內部 · 灰色＝幕後；括號內是收購者</div>
+</div>
+
+<h2>小偷闖空門的故事</h2>
+<ol class="story">
+<li><b>還沒走到門口</b>：外面人很多，Cloudflare 幫忙分流。有人故意找幾萬人擠在門口讓大樓癱瘓（DDoS），它先擋下來。</li>
+<li><b>到了大門</b>：Palo Alto、Fortinet、Check Point 檢查每個人從哪裡來、包包裡裝什麼。F5 在大廳把訪客分到不同櫃台。</li>
+<li><b>混進大樓</b>：刷卡進電梯時，Okta 確認「你真的是你」；SailPoint 決定你的卡能開哪些門；管理員的萬能鑰匙由 CyberArk 鎖在保險箱。</li>
+<li><b>躲在房間裡</b>：CrowdStrike 在每台電腦裝監視器，發現有人半夜翻抽屜，就把他鎖在房間裡。</li>
+<li><b>走後門</b>：很多小偷寄假信騙員工開門，Proofpoint 在收發室擋下來。</li>
+<li><b>偷金庫</b>：Varonis 先盤點金庫有什麼；就算小偷把金庫鎖起來勒索，Rubrik 的備份能把東西找回來。</li>
+<li><b>大樓本身有沒有偷工減料</b>：公司的軟體就是大樓。GitLab 管工地，JFrog 檢查每塊磚，免得牆裡早就被砌了後門。</li>
+</ol>
+
+<h2>每家公司在做什麼</h2>
+
+<div class="zonehead"><span class="dot" style="background:var(--teal-s)"></span><h3>1 大樓外：網路世界</h3></div>
+<div class="cards">
+<div class="card" id="c-net"><h3>Cloudflare · Akamai</h3><div class="tk">NET · AKAM</div><p class="kid">門外的人潮管制和快遞站：把網站內容先放在全世界的分站讓訪客就近拿，有人想擠爆大門時先擋下。</p><p class="inv">Cloudflare 把全面後量子化提前到 2027 年；Akamai 是老牌同業，成長較慢。</p></div>
+<div class="card" id="c-zs"><h3>Zscaler（CrowdStrike）· Netskope</h3><div class="tk">ZS（已宣布被收購）· NTSK</div><p class="kid">外出員工的保全接駁車：在咖啡廳上班也能安全連回公司，不用繞回大門排隊（零信任、SASE）。</p><p class="inv">CrowdStrike 宣布收購 Zscaler，從樓內巡邏延伸到網路存取。</p></div>
+</div>
+
+<div class="zonehead"><span class="dot" style="background:var(--coral-s)"></span><h3>2 大門和大廳：防火牆、分流</h3></div>
+<div class="cards">
+<div class="card" id="c-panw"><h3>Palo Alto</h3><div class="tk">PANW</div><p class="kid">大門總警衛，檢查每個進出的人和包包。現在連門禁卡、AI 都要管。</p><p class="inv">平台化最徹底：收購 CyberArk、Portkey、Applied Compute。估值最高，AI 營收多半靠併購。</p></div>
+<div class="card" id="c-ftnt"><h3>Fortinet</h3><div class="tk">FTNT</div><p class="kid">自己打造鐵門的警衛：用自研晶片做防火牆，硬體又快又便宜。</p><p class="inv">硬體比重最高，PQC 換機最直接受惠；約 88% 硬體在台灣製造（廣積、神準等）。</p></div>
+<div class="card" id="c-chkp"><h3>Check Point</h3><div class="tk">CHKP</div><p class="kid">資深老警衛，經驗豐富但動作比較慢。</p><p class="inv">產品營收 2026 Q2、Q3 連續衰退；推論是瑞祺的最大客戶。</p></div>
+<div class="card" id="c-sonic"><h3>SonicWall</h3><div class="tk">未上市</div><p class="kid">中小企業的平價警衛。</p><p class="inv">主攻中小企業市場。</p></div>
+<div class="card" id="c-csco"><h3>Cisco · Juniper（HPE）</h3><div class="tk">CSCO · Juniper 已併入 HPE</div><p class="kid">負責鋪大樓的道路和電梯（交換器、路由器），順便在門口站崗。</p><p class="inv">JPM 點名 Cisco 是園區網換機最大受惠者；交換器換機排在防火牆之後。</p></div>
+<div class="card" id="c-f5"><h3>F5</h3><div class="tk">FFIV</div><p class="kid">大廳叫號分流員：把訪客分到不同櫃台，也替後面的電腦處理加密工作（ADC）。</p><p class="inv">PQC 讓加密變重，舊伺服器前面加一台 ADC 最省錢；主要對手是 NetScaler（瑞祺代工）。</p></div>
+</div>
+
+<div class="zonehead"><span class="dot" style="background:var(--purple-s)"></span><h3>3 門禁：你是誰、能去哪</h3></div>
+<div class="cards">
+<div class="card" id="c-okta"><h3>Okta</h3><div class="tk">OKTA</div><p class="kid">發門禁卡、刷卡時確認「你真的是你」（登入驗證）。</p><p class="inv">被 Palo Alto、Microsoft 從兩邊擠壓。</p></div>
+<div class="card" id="c-sail"><h3>SailPoint</h3><div class="tk">SAIL</div><p class="kid">決定每張卡能開哪些門：實習生不能進金庫，離職員工的卡要馬上收回。</p><p class="inv">AI agent 也需要「發卡」和「收卡」，是新需求。</p></div>
+<div class="card" id="c-cyber"><h3>CyberArk（Palo Alto）</h3><div class="tk">已被 PANW 收購</div><p class="kid">保管萬能鑰匙：管理員的鑰匙什麼門都能開，要鎖在保險箱、用完登記。</p><p class="inv">讓 Palo Alto 補上身分管理。</p></div>
+<div class="card" id="c-msft"><h3>Microsoft</h3><div class="tk">MSFT</div><p class="kid">公司本來就用它的電腦和 Office，順便送門禁卡（Entra）和監視器（Defender）。</p><p class="inv">全球最大的資安廠商，「買一送一」對單一類別公司威脅最大。</p></div>
+</div>
+
+<div class="zonehead"><span class="dot" style="background:var(--purple-s)"></span><h3>4 樓內：巡邏、監控、安檢</h3></div>
+<div class="cards">
+<div class="card" id="c-crwd"><h3>CrowdStrike · SentinelOne</h3><div class="tk">CRWD · S</div><p class="kid">在每台電腦裝監視器的巡邏警衛，發現怪異行為就把小偷鎖在房間（端點防護）。</p><p class="inv">CrowdStrike 新增 ARR 連續加速；SentinelOne 是主要對手，估值較低。</p></div>
+<div class="card" id="c-splk"><h3>Splunk（Cisco）</h3><div class="tk">已被 CSCO 收購</div><p class="kid">監控中心：把全大樓的監視器畫面和刷卡紀錄集中起來，找出不對勁的地方。</p><p class="inv">讓 Cisco 從網路設備延伸到資安營運。</p></div>
+<div class="card" id="c-vm"><h3>Tenable · Qualys · Rapid7</h3><div class="tk">TENB · QLYS · RPD</div><p class="kid">安檢員：小偷來之前先繞一圈，找出沒鎖的窗戶和牆上的裂縫（弱點掃描）。</p><p class="inv">AI 讓找漏洞變快，攻守雙方都在搶時間。</p></div>
+</div>
+
+<div class="zonehead"><span class="dot" style="background:var(--purple-s)"></span><h3>5 收發室和金庫：信件、資料、備份</h3></div>
+<div class="cards">
+<div class="card" id="c-pfpt"><h3>Proofpoint</h3><div class="tk">未上市</div><p class="kid">收發室：拆開檢查每封信和包裹，擋掉騙員工開門的詐騙信（郵件安全）。</p><p class="inv">社交工程攻擊增加，需求穩定。</p></div>
+<div class="card" id="c-vrns"><h3>Varonis · Cyera</h3><div class="tk">VRNS · Cyera 未上市</div><p class="kid">盤點金庫：先知道有哪些寶物、放在哪、誰碰過，才知道怎麼保護（資料安全）。</p><p class="inv">Cyera 2026/12 估值 200 億美元，並收購 agent 身分公司 Oasis。</p></div>
+<div class="card" id="c-rbrk"><h3>Rubrik</h3><div class="tk">RBRK</div><p class="kid">備份保險箱：小偷把金庫鎖起來要贖金（勒索軟體）時，直接從備份拿回來。</p><p class="inv">IDC 預估資料安全是成長最快的子類別之一。</p></div>
+</div>
+
+<div class="zonehead"><span class="dot" style="background:var(--gray-s)"></span><h3>幕後：雲端分館、鑰匙工廠、工地</h3></div>
+<div class="cards">
+<div class="card" id="c-wiz"><h3>Wiz（Google）</h3><div class="tk">已宣布被 Google 收購</div><p class="kid">公司在雲端租的分館，專門檢查有沒有門沒關（雲端安全）。</p><p class="inv">雲端安全是 IDC 預估成長最快的子類別。</p></div>
+<div class="card" id="c-key"><h3>Thales · DigiCert</h3><div class="tk">法國上市 · DigiCert 未上市</div><p class="kid">打造全大樓的鎖、鑰匙和憑證（HSM、數位憑證）。</p><p class="inv">PQC 等於「全大樓換新鎖」，最直接的受惠者。</p></div>
+<div class="card" id="c-gtlb"><h3>GitLab</h3><div class="tk">GTLB</div><p class="kid">施工圖和工地管理：工程師寫程式的地方，邊蓋邊檢查（DevSecOps）。</p><p class="inv">軟體越來越多由 AI 寫，程式碼安全的需求上升。</p></div>
+<div class="card" id="c-frog"><h3>JFrog</h3><div class="tk">FROG</div><p class="kid">建材倉庫：確認每塊磚（程式套件）都沒被動手腳，免得牆裡藏了後門（軟體供應鏈安全）。</p><p class="inv">供應鏈攻擊增加，帶動需求。</p></div>
+</div>
+
+<h2>誰被誰買了</h2>
+<table>
+<tr><th>公司</th><th>新老闆</th><th>補上的位置</th></tr>
+<tr><td>CyberArk</td><td>Palo Alto</td><td>萬能鑰匙（身分）</td></tr>
+<tr><td>Splunk</td><td>Cisco</td><td>監控中心</td></tr>
+<tr><td>Juniper</td><td>HPE</td><td>鋪路看門</td></tr>
+<tr><td>Zscaler</td><td>CrowdStrike（已宣布）</td><td>外出接駁車</td></tr>
+<tr><td>Wiz</td><td>Google（已宣布）</td><td>雲端分館安檢</td></tr>
+</table>
+<p>大保全公司一直在收購別人，想要一家包下整棟大樓，這就是「平台化」。市場通常給平台型公司較高的估值，但溢價主要來自成長率。</p>
+
+<p class="fn">上市與收購狀態整理至 2026-12-22，部分交易完成狀態未逐一查證。僅為產業整理，不構成投資建議。</p>
+</div></body></html>
